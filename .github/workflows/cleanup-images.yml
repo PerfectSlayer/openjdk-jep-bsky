@@ -1,0 +1,34 @@
+name: Clean Up Old Docker Images
+
+on:
+  schedule:
+    - cron: '0 3 * * 0' # Weekly, Sunday 03:00 UTC
+  workflow_dispatch:
+
+# Cleanup runs are not safe to run in parallel on the same package
+concurrency: ghcr-cleanup
+
+jobs:
+  cleanup-images:
+    runs-on: ubuntu-latest
+
+    permissions:
+      packages: write
+
+    steps:
+      # Multi-arch aware: platform manifests and attestations are kept or deleted with their image index
+      - name: Delete old images
+        uses: dataaxiom/ghcr-cleanup-action@v1
+        with:
+          # Never touch the image currently deployed, whatever its age
+          exclude-tags: master
+          # Keep every image younger than 3 months
+          older-than: 3 months
+          # Among older images, still keep the 5 most recent ones as rollback targets
+          keep-n-tagged: 5
+          # Delete older untagged images (previous master builds from before sha tags)
+          delete-untagged: true
+          # Report tagged images missing platform manifests after cleanup
+          validate: true
+          # Only log what would be deleted, set to false once the output is checked
+          dry-run: true
