@@ -30,5 +30,3 @@ jobs:
           delete-untagged: true
           # Report tagged images missing platform manifests after cleanup
           validate: true
-          # Only log what would be deleted, set to false once the output is checked
-          dry-run: true
